@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>レシピ換算ツール</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet" />
+<style>
+button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem;}
+
+:root {
+--bg: #f4f1ea;
+--surface: #fffdf8;
+--surface-2: #ece7db;
+--ink: #2b2620;
+--ink-soft: #6b6257;
+--line: #ddd5c4;
+--accent: #b34700;
+--accent-ink: #ffffff;
+--accent-soft: #f7e3d3;
+--green: #2f5d46;
+--green-soft: #dde8df;
+--warn-bg: #fdf3e0;
+--warn-line: #e3c98f;
+--shadow: 0 1px 2px rgba(60, 45, 20,.06), 0 8px 24px rgba(60, 45, 20,.07);
+--radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+:root {
+--bg: #1d1a16;
+--surface: #29241e;
+--surface-2: #332c24;
+--ink: #f0e9dd;
+--ink-soft: #b3a893;
+--line: #453b2f;
+--accent: #e07b39;
+--accent-ink: #221607;
+--accent-soft: #4a3120;
+--green: #8fc7a5;
+--green-soft: #2c4034;
+--warn-bg: #3d331f;
+--warn-line: #6d5a2e;
+--shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+}
+}
+
+* { box-sizing: border-box;}
+html { -webkit-text-size-adjust: 100%;}
+body {
+margin: 0;
+background: var(--bg);
+color: var(--ink);
+font-family: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+line-height: 1.65;
+}
+.wrap { max-width: 1080px; margin: 0 auto; padding: 20px 16px 56px;}
+
+header.intro { margin: 6px 0 20px;}
+header.intro h1 {
+font-family: "Shippori Mincho", "Hiragino Mincho ProN", serif;
+font-size: clamp(1.55rem, 5vw, 2.1rem);
+font-weight: 700;
+margin: 0 0 6px;
+letter-spacing:.02em;
+}
+header.intro p { margin: 0; color: var(--ink-soft); font-size:.95rem; max-width: 40em;}
+
+.layout { display: grid; gap: 18px;}
+@media (min-width: 860px) {
+.layout { grid-template-columns: 1fr 1fr; align-items: start;}
+.result-col { position: sticky; top: 16px;}
+}
+
+.card {
+background: var(--surface);
+border: 1px solid var(--line);
+border-radius: var(--radius);
+box-shadow: var(--shadow);
+padding: 18px;
+}
+.card +.card { margin-top: 18px;}
+.card h2 {
+font-size: 1rem; font-weight: 900; margin: 0 0 12px;
+display: flex; align-items: center; gap: 8px;
+}
+.card h2.step {
+display: inline-flex; align-items: center; justify-content: center;
+width: 24px; height: 24px; border-radius: 50%;
+background: var(--accent); color: var(--accent-ink);
+font-size:.8rem; font-weight: 900; flex: none;
+}
+
+/* servings */
+.servings { display: flex; align-items: stretch; gap: 10px; flex-wrap: wrap;}
+.serv-box { flex: 1 1 130px;}
+.serv-box label { display: block; font-size:.82rem; font-weight: 700; color: var(--ink-soft); margin-bottom: 6px;}
+.stepper { display: flex; align-items: stretch; gap: 6px;}
+.stepper button {
+width: 44px; min-height: 48px; flex: none;
+border: 1px solid var(--line); border-radius: 10px;
+background: var(--surface-2); color: var(--ink);
+font-size: 1.25rem; font-weight: 700; cursor: pointer;
+}
+.stepper button:active { background: var(--accent-soft);}
+.stepper input {
+flex: 1 1 auto; min-width: 64px; width: 100%;
+border: 1px solid var(--line); border-radius: 10px;
+background: var(--surface); color: var(--ink);
+font-size: 1.3rem; font-weight: 900; text-align: center;
+padding: 6px 2px;
+}
+.stepper.unit { align-self: center; font-weight: 700;}
+.arrow-mid { align-self: center; font-size: 1.3rem; color: var(--accent); font-weight: 900; padding-top: 22px;}
+.stepper .unit { white-space: nowrap; }
+@media (max-width: 600px) {
+.servings { flex-direction: column; }
+.serv-box { flex: none; width: 100%; }
+.arrow-mid { padding-top: 0; transform: rotate(90deg); }
+}
+.ratio-line { margin-top: 12px; font-size:.92rem; color: var(--ink-soft);}
+.ratio-line strong { color: var(--accent); font-size: 1.05rem;}
+
+/* textarea */
+textarea {
+width: 100%; min-height: 220px; resize: vertical;
+border: 1px solid var(--line); border-radius: 10px;
+background: var(--surface); color: var(--ink);
+font: inherit; font-size:.95rem; line-height: 1.7;
+padding: 12px;
+}
+textarea:focus, input:focus { outline: 2px solid var(--accent); outline-offset: 1px;}
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px;}
+.btn {
+border: 1px solid var(--line); border-radius: 999px;
+background: var(--surface-2); color: var(--ink);
+font: inherit; font-size:.88rem; font-weight: 700;
+padding: 8px 16px; min-height: 40px; cursor: pointer;
+}
+.btn:active { background: var(--accent-soft);}
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink);}
+.hint { font-size:.82rem; color: var(--ink-soft); margin: 10px 0 0;}
+
+/* options */
+.opt-row { display: flex; align-items: center; justify-content: space-between; gap: 12px;}
+.opt-row.opt-label { font-weight: 700; font-size:.95rem;}
+.opt-row.opt-desc { font-size:.82rem; color: var(--ink-soft); margin-top: 2px;}
+.toggle {
+flex: none; width: 56px; height: 34px; border-radius: 999px;
+border: 1px solid var(--line); background: var(--surface-2);
+position: relative; cursor: pointer; padding: 0;
+}
+.toggle::after {
+content: ""; position: absolute; top: 3px; left: 3px;
+width: 26px; height: 26px; border-radius: 50%;
+background: var(--surface); border: 1px solid var(--line);
+transition: transform.18s ease;
+}
+.toggle[aria-pressed="true"] { background: var(--green); border-color: var(--green);}
+.toggle[aria-pressed="true"]::after { transform: translateX(22px);}
+@media (prefers-reduced-motion: reduce) {.toggle::after { transition: none;}}
+.rules { margin: 12px 0 0; padding: 10px 12px; background: var(--surface-2); border-radius: 10px; font-size:.82rem; color: var(--ink-soft);}
+.rules li { margin: 2px 0;}
+.rules ul { margin: 0; padding-left: 1.2em;}
+
+/* results */
+.result-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;}
+.result-head h2 { margin: 0;}
+.empty { color: var(--ink-soft); font-size:.92rem; padding: 14px 4px 6px;}
+ul.results { list-style: none; margin: 12px 0 0; padding: 0;}
+ul.results li {
+display: grid; grid-template-columns: 1fr auto; gap: 2px 12px;
+padding: 10px 2px; border-top: 1px solid var(--line);
+}
+ul.results li:first-child { border-top: none;}
+.r-name { font-weight: 700;}
+.r-amounts { text-align: right; white-space: nowrap;}
+.r-from { color: var(--ink-soft); font-size:.88rem;}
+.r-arrow { color: var(--accent); font-weight: 900; margin: 0 4px;}
+.r-to { font-weight: 900; font-size: 1.08rem; color: var(--accent);}
+.r-note { grid-column: 1 / -1; font-size:.8rem; color: var(--ink-soft);}
+.r-note.exact { color: var(--ink-soft);}
+li.heading-row { display: block; padding: 14px 2px 4px; border-top: none;}
+li.heading-row.r-name { color: var(--green); font-size:.92rem;}
+li.keep-row.r-to { color: var(--ink-soft); font-weight: 700;}
+.tag-keep {
+display: inline-block; font-size:.72rem; font-weight: 700;
+background: var(--warn-bg); border: 1px solid var(--warn-line);
+border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: 2px;
+}
+.copied-msg { font-size:.85rem; color: var(--green); font-weight: 700; min-height: 1.4em; margin-top: 8px;}
+
+.howto { margin-top: 18px;}
+.howto ol { margin: 6px 0 0; padding-left: 1.4em; font-size:.9rem;}
+.howto li { margin: 4px 0;}
+footer { margin-top: 26px; font-size:.8rem; color: var(--ink-soft);}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="intro">
+<h1>レシピ換算ツール</h1>
+<p>Nadiaなどのレシピの材料リストを貼り付けて、作りたい人数に合わせて分量を換算します。「大さじ2.37」のような量れない数字は、実際に量れる量に丸めて表示します。</p>
+</header>
+
+<div class="layout">
+<div class="input-col">
+<section class="card" aria-labelledby="h-serv">
+<h2 id="h-serv"><span class="step">1</span>人数を決める</h2>
+<div class="servings">
+<div class="serv-box">
+<label for="fromServ">元のレシピ</label>
+<div class="stepper">
+<button type="button" data-step="from,-1" aria-label="元の人数を減らす">−</button>
+<input id="fromServ" type="number" inputmode="decimal" min="0.5" step="0.5" value="3" />
+<span class="unit">人分</span>
+<button type="button" data-step="from,1" aria-label="元の人数を増やす">＋</button>
+</div>
+</div>
+<div class="arrow-mid" aria-hidden="true">→</div>
+<div class="serv-box">
+<label for="toServ">作りたい量</label>
+<div class="stepper">
+<button type="button" data-step="to,-1" aria-label="作りたい人数を減らす">−</button>
+<input id="toServ" type="number" inputmode="decimal" min="0.5" step="0.5" value="2" />
+<span class="unit">人分</span>
+<button type="button" data-step="to,1" aria-label="作りたい人数を増やす">＋</button>
+</div>
+</div>
+</div>
+<p class="ratio-line" id="ratioLine"></p>
+</section>
+
+<section class="card" aria-labelledby="h-paste">
+<h2 id="h-paste"><span class="step">2</span>材料リストを貼り付ける</h2>
+<textarea id="srcText" placeholder="例）&#10;鶏もも肉　300g&#10;玉ねぎ　1/2個&#10;しょうゆ　大さじ2&#10;砂糖　小さじ1&#10;塩　少々" aria-label="材料リスト"></textarea>
+<div class="btn-row">
+<button type="button" class="btn" id="sampleBtn">サンプルを入れる（スープカレー・3人分）</button>
+<button type="button" class="btn" id="clearBtn">クリア</button>
+</div>
+<p class="hint">Nadiaのレシピページで材料欄を範囲選択してコピーし、そのまま貼り付ければOKです。1行に1材料が基本です。</p>
+</section>
+
+<section class="card" aria-labelledby="h-opt">
+<h2 id="h-opt"><span class="step">3</span>丸め方</h2>
+<div class="opt-row">
+<div>
+<div class="opt-label">量れる量に丸める</div>
+<div class="opt-desc">オンにすると、計量スプーンやキッチンスケールで実際に量れる刻みに寄せます。</div>
+</div>
+<button type="button" class="toggle" id="roundToggle" aria-pressed="true" aria-label="量れる量に丸める"></button>
+</div>
+<div class="rules">
+<ul>
+<li>重さ（g）：10g以上は5g刻み、10g未満は1g刻み</li>
+<li>水・牛乳など（ml）：100ml以上は10ml刻み、未満は5ml刻み</li>
+<li>大さじ・小さじ：0.5刻み（分数で表示）</li>
+<li>個・本・枚など：0.5刻み（分数で表示）</li>
+</ul>
+</div>
+</section>
+</div>
+
+<div class="result-col">
+<section class="card" aria-labelledby="h-result">
+<div class="result-head">
+<h2 id="h-result">換算結果</h2>
+<button type="button" class="btn primary" id="copyBtn">結果をコピー</button>
+</div>
+<div id="resultBody">
+<p class="empty">材料リストを貼り付けると、ここに換算結果が出ます。</p>
+</div>
+<p class="copied-msg" id="copiedMsg" role="status"></p>
+</section>
+
+<section class="card howto" aria-labelledby="h-how">
+<h2 id="h-how">対応している表記</h2>
+<ol>
+<li>g・kg・ml・cc・L（リットル）</li>
+<li>大さじ・小さじ（「大さじ1と1/2」「小さじ1/2」もOK）</li>
+<li>個・本・枚・かけ・片・缶・袋・パック・カップ など</li>
+<li>分数（1/2個）、小数（0.5個）、範囲（2〜3個）</li>
+<li>「少々」「適量」「ひとつまみ」は換算せず、そのまま表示します</li>
+</ol>
+</section>
+</div>
+</div>
+
+<footer>分量の換算は目安です。調味料は味見しながら、仕上がりで調整してください。</footer>
+</div>
+
+<script>
+(function () {
+"use strict";
+
+var fromEl = document.getElementById("fromServ");
+var toEl = document.getElementById("toServ");
+var srcEl = document.getElementById("srcText");
+var resultBody = document.getElementById("resultBody");
+var ratioLine = document.getElementById("ratioLine");
+var roundToggle = document.getElementById("roundToggle");
+var copiedMsg = document.getElementById("copiedMsg");
+var rounding = true;
+var lastCopyText = "";
+
+var SAMPLE = [
+"手羽元　6本",
+"玉ねぎ　1個",
+"にんじん　1/2本",
+"じゃがいも　2個",
+"ピーマン　2個",
+"水　600ml",
+"サラダ油　大さじ1",
+"にんにく　1かけ",
+"しょうが　1かけ",
+"カレー粉　大さじ2",
+"トマト缶　1/2缶",
+"コンソメ　小さじ2",
+"塩　小さじ1/2",
+"はちみつ　大さじ1",
+"こしょう　少々"
+].join("\n");
+
+/* ---------- number parsing ---------- */
+
+function normalizeText(s) {
+return s
+.replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0);})
+.replace(/／/g, "/")
+.replace(/．/g, ".")
+.replace(/，/g, ",")
+.replace(/ｇ/g, "g")
+.replace(/ｍｌ/g, "ml")
+.replace(/　/g, " ");
+}
+
+// Parse a quantity token at the start of str.
+// Returns { value, rest} or { range:[a,b], rest} or null.
+function parseNumber(str) {
+var m;
+// mixed fraction: 1と1/2
+m = str.match(/^(\d+)\s*と\s*(\d+)\s*\/\s*(\d+)/);
+if (m) return { value: parseInt(m[1], 10) + parseInt(m[2], 10) / parseInt(m[3], 10), rest: str.slice(m[0].length), frac: true };
+// fraction: 1/2
+m = str.match(/^(\d+)\s*\/\s*(\d+)/);
+if (m) return { value: parseInt(m[1], 10) / parseInt(m[2], 10), rest: str.slice(m[0].length), frac: true };
+// decimal / integer, possibly a range: 2〜3 / 2-3
+m = str.match(/^(\d+(?:\.\d+)?)\s*[〜～~\-−]\s*(\d+(?:\.\d+)?)/);
+if (m) return { range: [parseFloat(m[1]), parseFloat(m[2])], rest: str.slice(m[0].length)};
+m = str.match(/^(\d+(?:\.\d+)?)/);
+if (m) return { value: parseFloat(m[1]), rest: str.slice(m[0].length)};
+return null;
+}
+
+/* ---------- formatting ---------- */
+
+// Format as a mixed fraction with the given denominator (2 or 4).
+function fracText(v, denom) {
+var rounded = Math.round(v * denom) / denom;
+var whole = Math.floor(rounded + 1e-9);
+var rem = Math.round((rounded - whole) * denom);
+if (rem === 0) return String(whole);
+if (rem === denom) return String(whole + 1);
+var g = gcd(rem, denom);
+var frac = (rem / g) + "/" + (denom / g);
+return whole > 0? whole + "と" + frac: frac;
+}
+function gcd(a, b) { return b === 0? a: gcd(b, a % b);}
+
+function trimNum(v) {
+var s = (Math.round(v * 100) / 100).toString();
+return s;
+}
+
+function roundTo(v, step) { return Math.round(v / step) * step;}
+
+// Round a scaled value according to unit category.
+// Returns { value, unit, convertedNote} — unit may change (kg→g, 大さじ→小さじ).
+function applyRounding(scaled, unit, cat) {
+if (!rounding) return { value: scaled, unit: unit};
+if (cat === "weight") {
+if (unit === "kg") {
+if (scaled < 1) return { value: roundWeightG(scaled * 1000), unit: "g", changed: true};
+return { value: roundTo(scaled, 0.05), unit: "kg"};
+}
+return { value: roundWeightG(scaled), unit: unit};
+}
+if (cat === "volume") {
+if (unit === "L" || unit === "リットル") {
+if (scaled < 1) return { value: roundVolMl(scaled * 1000), unit: "ml", changed: true};
+return { value: roundTo(scaled, 0.05), unit: unit};
+}
+return { value: roundVolMl(scaled), unit: unit};
+}
+if (cat === "spoon") {
+var v = roundTo(scaled, 0.5);
+if (unit === "大さじ" && scaled > 0 && v < 0.5) {
+// too small for a tablespoon: express in teaspoons
+return { value: Math.max(0.5, roundTo(scaled * 3, 0.5)), unit: "小さじ", changed: true};
+}
+if (v === 0 && scaled > 0) v = 0.5;
+return { value: v, unit: unit};
+}
+if (cat === "cup") {
+var cv = roundTo(scaled, 0.25);
+if (cv === 0 && scaled > 0) cv = 0.25;
+return { value: cv, unit: unit};
+}
+// count-like
+var nv = roundTo(scaled, 0.5);
+if (nv === 0 && scaled > 0) nv = 0.5;
+return { value: nv, unit: unit};
+}
+function roundWeightG(g) { return g >= 10? roundTo(g, 5): Math.max(1, roundTo(g, 1));}
+function roundVolMl(m) { return m >= 100? roundTo(m, 10): (m >= 10? roundTo(m, 5): Math.max(1, roundTo(m, 1)));}
+
+// Format a final amount (number + unit) for display.
+function amountText(value, unit, cat) {
+if (cat === "spoon") return unit + fracText(value, 2);
+if (cat === "cup") return fracText(value, 4) + unit;
+if (cat === "count") return fracText(value, 2) + unit;
+if (cat === "weight" && unit === "kg") return trimNum(value) + "kg";
+if (cat === "volume" && (unit === "L" || unit === "リットル")) return trimNum(value) + unit;
+if (rounding && (cat === "weight" || cat === "volume")) return String(Math.round(value)) + unit;
+return trimNum(value) + unit;
+}
+
+/* ---------- line parsing ---------- */
+
+var COUNT_UNITS = ["個", "本", "枚", "かけ", "片", "株", "袋", "缶", "パック", "束", "房", "切れ", "尾", "丁", "玉", "粒", "房", "節", "片"];
+var KEEP_WORDS = ["少々", "適量", "ひとつまみ", "ふたつまみ", "お好みで", "適宜"];
+
+function unitCategory(unit) {
+if (unit === "g" || unit === "グラム" || unit === "kg") return "weight";
+if (unit === "ml" || unit === "mL" || unit === "cc" || unit === "L" || unit === "リットル") return "volume";
+if (unit === "大さじ" || unit === "小さじ") return "spoon";
+if (unit === "カップ") return "cup";
+return "count";
+}
+
+// Parse one line. Returns one of:
+// { type:"heading", name}
+// { type:"keep", name, qtyText} — 少々・適量など
+// { type:"plain", text} — 数量が見つからない行
+// { type:"item", name, origText, scaledText, exactText, note}
+function parseLine(rawLine, ratio) {
+var line = normalizeText(rawLine).trim();
+if (!line) return null;
+
+// keep-words anywhere (e.g. 塩 少々)
+for (var k = 0; k < KEEP_WORDS.length; k++) {
+var kw = KEEP_WORDS[k];
+var ki = line.indexOf(kw);
+if (ki >= 0) {
+var kname = line.slice(0, ki).replace(/[\s・、,]+$/, "").trim();
+return { type: "keep", name: kname || line, qtyText: kw};
+}
+}
+
+var approx = "";
+var work = line;
+var am = work.match(/約\s*/);
+if (am && work.indexOf("約") < 6) { approx = "約"; work = work.replace("約", "");}
+
+// Pattern A: spoon first — しょうゆ 大さじ2 / 大さじ1と1/2
+var spoonRe = /(大さじ|小さじ)\s*/;
+var sm = work.match(spoonRe);
+if (sm) {
+var afterSpoon = work.slice(sm.index + sm[0].length);
+var numS = parseNumber(afterSpoon);
+if (numS && (numS.value!== undefined || numS.range)) {
+var nameS = (work.slice(0, sm.index)).replace(/[\s・、,]+$/, "").trim();
+var tailS = (numS.rest || "").replace(/^[\s・、,]+/, "").trim();
+if (tailS) nameS = (nameS + " " + tailS).trim();
+return buildItem(nameS, numS, sm[1], approx, ratio, line);
+}
+}
+
+// Pattern B: number followed by unit, anywhere in the line
+var units = ["kg", "グラム", "g", "リットル", "ml", "mL", "cc", "L", "カップ"].concat(COUNT_UNITS);
+// scan for the first digit position and try to parse number+unit there
+for (var i = 0; i < work.length; i++) {
+var ch = work.charAt(i);
+if (ch >= "0" && ch <= "9") {
+var num = parseNumber(work.slice(i));
+if (!num) continue;
+var rest = (num.rest || "").replace(/^\s*/, "");
+var unit = null;
+for (var u = 0; u < units.length; u++) {
+if (rest.indexOf(units[u]) === 0) { unit = units[u]; break;}
+}
+if (!unit) continue; // a number not tied to a known unit (e.g. time) — keep scanning
+var name = work.slice(0, i).replace(/[\s・、,（(]+$/, "").trim();
+var tail = rest.slice(unit.length).replace(/^[\s・、,）)]+/, "").replace(/[\s・、,）)]+$/, "").trim();
+if (tail) name = (name? name + "（" + tail + "）": tail);
+return buildItem(name, num, unit, approx, ratio, line);
+}
+}
+
+// No quantity: heading-ish line (ends with ： or is short) or plain text
+if (/[：:]$/.test(line) || line.length <= 12) return { type: "heading", name: line.replace(/[：:]$/, "")};
+return { type: "plain", text: line};
+}
+
+function buildItem(name, num, unit, approx, ratio, origLine) {
+var cat = unitCategory(unit);
+var origText, scaledText, exactText, note = "";
+if (num.range) {
+var lo = num.range[0] * ratio, hi = num.range[1] * ratio;
+var rLo = applyRounding(lo, unit, cat), rHi = applyRounding(hi, unit, cat);
+if (cat === "spoon") {
+origText = approx + unit + trimNum(num.range[0]) + "〜" + trimNum(num.range[1]);
+scaledText = approx + amountText(rLo.value, rLo.unit, cat) + "〜" + fracText(rHi.value, 2);
+} else {
+origText = approx + trimNum(num.range[0]) + "〜" + trimNum(num.range[1]) + unit;
+scaledText = approx + stripUnit(amountText(rLo.value, rLo.unit, cat)) + "〜" + amountText(rHi.value, rHi.unit, cat);
+}
+exactText = "計算値 " + approx + trimNum(lo) + "〜" + trimNum(hi) + unit;
+if (rLo.changed || rHi.changed) note = "単位を変えて表示しています";
+} else {
+var scaled = num.value * ratio;
+var r = applyRounding(scaled, unit, cat);
+origText = cat === "spoon"? approx + unit + displayOrigNum(num): approx + displayOrigNum(num) + unit;
+scaledText = approx + amountText(r.value, r.unit, cat);
+exactText = "計算値 " + approx + trimNum(scaled) + unit;
+if (r.changed) note = (unit === "kg" || unit === "L" || unit === "リットル")? "1未満なので" + r.unit + "に直しました": "大さじでは量りにくいので小さじに直しました";
+}
+return {
+type: "item",
+name: name || origLine,
+origText: origText,
+scaledText: scaledText,
+exactText: exactText,
+note: note,
+ratioApplied: ratio
+};
+}
+function displayOrigNum(num) {
+// Show fractions only when the source text actually used a fraction.
+var v = num.value;
+if (num.frac) return fracText(v, 4);
+return trimNum(v);
+}
+function stripUnit(text, cat) {
+// For spoon ranges the unit sits at the front; handled by caller. For others, amountText ends with unit — strip trailing unit chars for the low end.
+return text.replace(/(kg|グラム|g|リットル|ml|mL|cc|L|カップ|個|本|枚|かけ|片|株|袋|缶|パック|束|房|切れ|尾|丁|玉|粒|節)$/, "");
+}
+
+/* ---------- render ---------- */
+
+function esc(s) {
+return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function render() {
+var from = parseFloat(fromEl.value);
+var to = parseFloat(toEl.value);
+if (!(from > 0)) from = 1;
+if (!(to > 0)) to = 1;
+var ratio = to / from;
+ratioLine.innerHTML = "換算倍率は <strong>×" + trimNum(Math.round(ratio * 100) / 100) + "</strong>（" + trimNum(from) + "人分 → " + trimNum(to) + "人分）";
+
+var lines = srcEl.value.split(/\r?\n/);
+var items = [];
+for (var i = 0; i < lines.length; i++) {
+var parsed = parseLine(lines[i], ratio);
+if (parsed) items.push(parsed);
+}
+
+if (items.length === 0) {
+resultBody.innerHTML = '<p class="empty">材料リストを貼り付けると、ここに換算結果が出ます。</p>';
+lastCopyText = "";
+return;
+}
+
+var html = '<ul class="results">';
+var copyLines = [""];
+items.forEach(function (it) {
+if (it.type === "heading") {
+html += '<li class="heading-row"><span class="r-name">' + esc(it.name) + "</span></li>";
+copyLines.push(it.name);
+} else if (it.type === "keep") {
+html += '<li class="keep-row"><span class="r-name">' + esc(it.name) + '<span class="tag-keep">そのまま</span></span>' +
+'<span class="r-amounts"><span class="r-to">' + esc(it.qtyText) + "</span></span></li>";
+copyLines.push(it.name + "　" + it.qtyText);
+} else if (it.type === "plain") {
+html += '<li class="keep-row"><span class="r-name">' + esc(it.text) + "</span></li>";
+copyLines.push(it.text);
+} else {
+var showExact = rounding && it.exactText && (it.scaledText.replace(/約/g, "")!== it.exactText.replace("計算値 ", "").replace(/約/g, ""));
+html += "<li>" +
+'<span class="r-name">' + esc(it.name) + "</span>" +
+'<span class="r-amounts"><span class="r-from">' + esc(it.origText) + '</span><span class="r-arrow">→</span><span class="r-to">' + esc(it.scaledText) + "</span></span>" +
+(showExact || it.note? '<span class="r-note">' + (showExact? '<span class="exact">' + esc(it.exactText) + "</span>": "") + (it.note? (showExact? " ／ ": "") + esc(it.note): "") + "</span>": "") +
+"</li>";
+copyLines.push(it.name + "　" + it.scaledText);
+}
+});
+html += "</ul>";
+resultBody.innerHTML = html;
+lastCopyText = copyLines.join("\n");
+}
+
+/* ---------- events ---------- */
+
+[fromEl, toEl, srcEl].forEach(function (el) {
+el.addEventListener("input", render);
+el.addEventListener("change", render);
+});
+
+document.querySelectorAll("[data-step]").forEach(function (btn) {
+btn.addEventListener("click", function () {
+var parts = btn.getAttribute("data-step").split(",");
+var target = parts[0] === "from"? fromEl: toEl;
+var delta = parseFloat(parts[1]);
+var v = parseFloat(target.value) || 0;
+v = Math.max(0.5, Math.round((v + delta) * 2) / 2);
+target.value = v;
+render();
+});
+});
+
+roundToggle.addEventListener("click", function () {
+rounding =!rounding;
+roundToggle.setAttribute("aria-pressed", rounding? "true": "false");
+render();
+});
+
+document.getElementById("sampleBtn").addEventListener("click", function () {
+srcEl.value = SAMPLE;
+fromEl.value = 3;
+toEl.value = 2;
+render();
+srcEl.focus();
+});
+document.getElementById("clearBtn").addEventListener("click", function () {
+srcEl.value = "";
+render();
+srcEl.focus();
+});
+
+document.getElementById("copyBtn").addEventListener("click", function () {
+if (!lastCopyText) { copiedMsg.textContent = "コピーする結果がまだありません。"; return;}
+function done() { copiedMsg.textContent = "換算結果をコピーしました。";}
+function fallback() {
+var ta = document.createElement("textarea");
+ta.value = lastCopyText;
+ta.style.position = "fixed"; ta.style.opacity = "0";
+document.body.appendChild(ta);
+ta.select();
+try { document.execCommand("copy"); done();}
+catch (e) { copiedMsg.textContent = "コピーできませんでした。結果を長押しで選択してください。";}
+document.body.removeChild(ta);
+}
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(lastCopyText).then(done, fallback);
+} else { fallback();}
+});
+
+render();
+})();
+</script>
+</body>
+</html>
