@@ -196,6 +196,43 @@ border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: 2px;
 .howto { margin-top: 18px;}
 .howto ol { margin: 6px 0 0; padding-left: 1.4em; font-size:.9rem;}
 .howto li { margin: 4px 0;}
+
+/* shopping memo */
+.memo { margin-top: 18px;}
+.memo > h2 { font-size: 1rem; font-weight: 900; margin: 0 0 4px;}
+.memo-controls { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end; margin-top: 12px;}
+.memo-controls .serv-box { flex: 0 1 230px;}
+.memo-controls .opt-row { flex: 1 1 220px; padding-bottom: 6px;}
+.recipe-block { border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-top: 12px; background: var(--surface-2);}
+.rb-head { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 8px;}
+.rb-title {
+flex: 1 1 150px; font: inherit; font-weight: 700;
+border: 1px solid var(--line); border-radius: 8px;
+padding: 6px 10px; background: var(--surface); color: var(--ink);
+}
+.rb-from-wrap { display: flex; align-items: center; gap: 6px; font-size:.88rem; color: var(--ink-soft); white-space: nowrap;}
+.rb-from {
+width: 62px; font: inherit; font-weight: 700; text-align: center;
+border: 1px solid var(--line); border-radius: 8px;
+padding: 6px 2px; background: var(--surface); color: var(--ink);
+}
+.recipe-block textarea { min-height: 110px; background: var(--surface);}
+.memo-out-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 18px;}
+.memo-out-head h3 { margin: 0; font-size:.98rem; font-weight: 900;}
+.memo-frames { display: grid; gap: 14px; margin-top: 12px;}
+@media (min-width: 700px) {.memo-frames { grid-template-columns: 1fr 1fr; align-items: start;}}
+.memo-frame { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: var(--surface);}
+.memo-frame h3 { margin: 0 0 4px; font-size:.92rem; font-weight: 900; color: var(--green);}
+.memo-frame.season { background: var(--warn-bg); border-color: var(--warn-line);}
+.memo-frame.season h3 { color: var(--ink);}
+ul.memo-list { list-style: none; margin: 0; padding: 0;}
+ul.memo-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 8px 12px; flex-wrap: wrap; padding: 7px 0; border-top: 1px solid var(--line);}
+ul.memo-list li:first-child { border-top: none;}
+.m-name { font-weight: 700;}
+.m-amt { font-weight: 900; color: var(--accent); white-space: nowrap;}
+.memo-frame.season .m-amt { color: var(--ink);}
+.m-parts { flex-basis: 100%; font-size:.78rem; color: var(--ink-soft);}
+.memo-empty { color: var(--ink-soft); font-size:.9rem; margin: 10px 0 0;}
 footer { margin-top: 26px; font-size:.8rem; color: var(--ink-soft);}
 </style>
 </head>
@@ -203,7 +240,7 @@ footer { margin-top: 26px; font-size:.8rem; color: var(--ink-soft);}
 <div class="wrap">
 <header class="intro">
 <h1>レシピ換算ツール</h1>
-<p>Nadiaなどのレシピの材料リストを貼り付けて、作りたい人数に合わせて分量を換算します。「大さじ2.37」のような量れない数字は、実際に量れる量に丸めて表示します。</p>
+<p>Nadiaなどのレシピの材料リストを貼り付けて、作りたい人数に合わせて分量を換算します。大さじ・小さじ・個数は丸めず分数（3分の1など）で表示します。下の買い物メモでは、複数のレシピをまとめて合算もできます。</p>
 </header>
 
 <div class="layout">
@@ -249,7 +286,7 @@ footer { margin-top: 26px; font-size:.8rem; color: var(--ink-soft);}
 <div class="opt-row">
 <div>
 <div class="opt-label">量れる量に丸める</div>
-<div class="opt-desc">オンにすると、計量スプーンやキッチンスケールで実際に量れる刻みに寄せます。</div>
+<div class="opt-desc">オンにすると、g・mlは量れる刻みに寄せ、大さじ・小さじ・個数は丸めず分数（1/3、2/3など）で表示します。</div>
 </div>
 <button type="button" class="toggle" id="roundToggle" aria-pressed="true" aria-label="量れる量に丸める"></button>
 </div>
@@ -257,8 +294,8 @@ footer { margin-top: 26px; font-size:.8rem; color: var(--ink-soft);}
 <ul>
 <li>重さ（g）：10g以上は5g刻み、10g未満は1g刻み</li>
 <li>水・牛乳など（ml）：100ml以上は10ml刻み、未満は5ml刻み</li>
-<li>大さじ・小さじ：0.5刻み（分数で表示）</li>
-<li>個・本・枚など：0.5刻み（分数で表示）</li>
+<li>大さじ・小さじ：丸めず分数で表示（1/3、2/3、1と1/3 など）</li>
+<li>個・本・枚など：丸めず分数で表示（1/3、2/3、1と1/6 など）</li>
 </ul>
 </div>
 </section>
@@ -288,6 +325,40 @@ footer { margin-top: 26px; font-size:.8rem; color: var(--ink-soft);}
 </section>
 </div>
 </div>
+
+<section class="card memo" aria-labelledby="h-memo">
+<h2 id="h-memo">買い物メモ（複数レシピを合算）</h2>
+<p class="hint" style="margin-top:0">作るレシピをいくつか貼ると、全部を同じ人数分に換算して、同じ材料を1行に合算します。じゃがいもが2つのレシピに出てきたら、合計個数が1行で出ます。</p>
+<div class="memo-controls">
+<div class="serv-box">
+<label for="memoTo">まとめ先の人数</label>
+<div class="stepper">
+<button type="button" data-mstep="-1" aria-label="まとめ先の人数を減らす">−</button>
+<input id="memoTo" type="number" inputmode="decimal" min="0.5" step="0.5" value="2" />
+<span class="unit">人分</span>
+<button type="button" data-mstep="1" aria-label="まとめ先の人数を増やす">＋</button>
+</div>
+</div>
+<div class="opt-row">
+<div>
+<div class="opt-label">調味料も表示する</div>
+<div class="opt-desc">オフにすると、調味料・常備品の枠ごと隠れます（コピーにも入りません）。</div>
+</div>
+<button type="button" class="toggle" id="seasonToggle" aria-pressed="true" aria-label="調味料も表示する"></button>
+</div>
+</div>
+<div id="recipeBlocks"></div>
+<div class="btn-row">
+<button type="button" class="btn" id="addRecipeBtn">＋ レシピを追加</button>
+<button type="button" class="btn" id="memoSampleBtn">サンプル2件で試す</button>
+</div>
+<div class="memo-out-head">
+<h3>合算結果</h3>
+<button type="button" class="btn primary" id="memoCopyBtn">メモをコピー</button>
+</div>
+<div id="memoOut"></div>
+<p class="copied-msg" id="memoCopiedMsg" role="status"></p>
+</section>
 
 <footer>分量の換算は目安です。調味料は味見しながら、仕上がりで調整してください。</footer>
 </div>
@@ -370,6 +441,27 @@ return whole > 0? whole + "と" + frac: frac;
 }
 function gcd(a, b) { return b === 0? a: gcd(b, a % b);}
 
+// Format v as the closest fraction using kitchen-friendly denominators (1,2,3,4,6,8).
+// e.g. 0.667 -> "2/3", 1.333 -> "1と1/3". No rounding to 0.5 steps.
+function fracAnyText(v) {
+var dens = [1, 2, 3, 4, 6, 8];
+var bestN = Math.round(v), bestD = 1, bestErr = Math.abs(v - bestN);
+for (var i = 0; i < dens.length; i++) {
+var d = dens[i];
+var n = Math.round(v * d);
+var err = Math.abs(v - n / d);
+if (err < bestErr - 1e-9) { bestN = n; bestD = d; bestErr = err;}
+}
+if (bestN === 0 && v > 0) { bestN = 1; bestD = 8;}
+var g = gcd(bestN, bestD) || 1;
+var rn = bestN / g, rd = bestD / g;
+var whole = Math.floor(rn / rd);
+var rem = rn % rd;
+if (rem === 0) return String(whole);
+var fr = rem + "/" + rd;
+return whole > 0? whole + "と" + fr: fr;
+}
+
 function trimNum(v) {
 var s = (Math.round(v * 100) / 100).toString();
 return s;
@@ -396,32 +488,27 @@ return { value: roundTo(scaled, 0.05), unit: unit};
 return { value: roundVolMl(scaled), unit: unit};
 }
 if (cat === "spoon") {
-var v = roundTo(scaled, 0.5);
-if (unit === "大さじ" && scaled > 0 && v < 0.5) {
-// too small for a tablespoon: express in teaspoons
-return { value: Math.max(0.5, roundTo(scaled * 3, 0.5)), unit: "小さじ", changed: true};
+// Spoons are shown as fractions (1/3, 2/3 ...), not rounded to 0.5 steps.
+// Only convert tablespoon -> teaspoon when the amount is very small.
+if (unit === "大さじ" && scaled > 0 && scaled < 0.5) {
+return { value: scaled * 3, unit: "小さじ", changed: true};
 }
-if (v === 0 && scaled > 0) v = 0.5;
-return { value: v, unit: unit};
+return { value: scaled, unit: unit};
 }
 if (cat === "cup") {
-var cv = roundTo(scaled, 0.25);
-if (cv === 0 && scaled > 0) cv = 0.25;
-return { value: cv, unit: unit};
+return { value: scaled, unit: unit};
 }
-// count-like
-var nv = roundTo(scaled, 0.5);
-if (nv === 0 && scaled > 0) nv = 0.5;
-return { value: nv, unit: unit};
+// count-like: also shown as fractions, not rounded
+return { value: scaled, unit: unit};
 }
 function roundWeightG(g) { return g >= 10? roundTo(g, 5): Math.max(1, roundTo(g, 1));}
 function roundVolMl(m) { return m >= 100? roundTo(m, 10): (m >= 10? roundTo(m, 5): Math.max(1, roundTo(m, 1)));}
 
 // Format a final amount (number + unit) for display.
 function amountText(value, unit, cat) {
-if (cat === "spoon") return unit + fracText(value, 2);
-if (cat === "cup") return fracText(value, 4) + unit;
-if (cat === "count") return fracText(value, 2) + unit;
+if (cat === "spoon") return rounding? unit + fracAnyText(value): unit + trimNum(value);
+if (cat === "cup") return (rounding? fracAnyText(value): trimNum(value)) + unit;
+if (cat === "count") return (rounding? fracAnyText(value): trimNum(value)) + unit;
 if (cat === "weight" && unit === "kg") return trimNum(value) + "kg";
 if (cat === "volume" && (unit === "L" || unit === "リットル")) return trimNum(value) + unit;
 if (rounding && (cat === "weight" || cat === "volume")) return String(Math.round(value)) + unit;
@@ -513,7 +600,7 @@ var lo = num.range[0] * ratio, hi = num.range[1] * ratio;
 var rLo = applyRounding(lo, unit, cat), rHi = applyRounding(hi, unit, cat);
 if (cat === "spoon") {
 origText = approx + unit + trimNum(num.range[0]) + "〜" + trimNum(num.range[1]);
-scaledText = approx + amountText(rLo.value, rLo.unit, cat) + "〜" + fracText(rHi.value, 2);
+scaledText = approx + amountText(rLo.value, rLo.unit, cat) + "〜" + (rounding? fracAnyText(rHi.value): trimNum(rHi.value));
 } else {
 origText = approx + trimNum(num.range[0]) + "〜" + trimNum(num.range[1]) + unit;
 scaledText = approx + stripUnit(amountText(rLo.value, rLo.unit, cat)) + "〜" + amountText(rHi.value, rHi.unit, cat);
@@ -535,7 +622,11 @@ origText: origText,
 scaledText: scaledText,
 exactText: exactText,
 note: note,
-ratioApplied: ratio
+ratioApplied: ratio,
+unit: unit,
+cat: cat,
+scaledVal: num.range? null: scaled,
+scaledRange: num.range? [lo, hi]: null
 };
 }
 function displayOrigNum(num) {
@@ -659,6 +750,257 @@ if (navigator.clipboard && navigator.clipboard.writeText) {
 navigator.clipboard.writeText(lastCopyText).then(done, fallback);
 } else { fallback();}
 });
+
+/* ---------- shopping memo (multiple recipes, aggregated) ---------- */
+
+var memoToEl = document.getElementById("memoTo");
+var recipeBlocksEl = document.getElementById("recipeBlocks");
+var memoOutEl = document.getElementById("memoOut");
+var memoCopiedMsg = document.getElementById("memoCopiedMsg");
+var seasonToggle = document.getElementById("seasonToggle");
+var showSeasoning = true;
+var lastMemoText = "";
+
+var NIKUJAGA = [
+"牛こま切れ肉　200g",
+"じゃがいも　4個",
+"玉ねぎ　1個",
+"にんじん　1本",
+"しらたき　1袋",
+"サラダ油　大さじ1",
+"水　300ml",
+"しょうゆ　大さじ3",
+"砂糖　大さじ2",
+"みりん　大さじ2",
+"酒　大さじ2",
+"塩　少々"
+].join("\n");
+
+// Pantry / seasoning keywords: matched against the ingredient name.
+var SEASONING_KEYS = ["塩", "しょうゆ", "醤油", "味噌", "みそ", "砂糖", "上白糖", "グラニュー糖", "酢", "酒", "みりん", "サラダ油", "ごま油", "オリーブオイル", "オリーブ油", "米油", "菜種油", "食用油", "ソース", "ケチャップ", "マヨネーズ", "コンソメ", "だし", "鶏がら", "鶏ガラ", "胡椒", "こしょう", "コショウ", "唐辛子", "七味", "わさび", "からし", "マスタード", "はちみつ", "蜂蜜", "カレー粉", "片栗粉", "小麦粉", "薄力粉", "強力粉", "バター", "マーガリン", "ドレッシング", "ポン酢", "めんつゆ", "オイスター", "豆板醤", "甜麺醤", "ナンプラー", "レモン汁", "チューブ", "すりごま", "ごま"];
+
+function isSeasoning(name) {
+for (var i = 0; i < SEASONING_KEYS.length; i++) {
+if (name.indexOf(SEASONING_KEYS[i]) >= 0) return true;
+}
+return false;
+}
+
+// Normalize a name for matching across recipes: drop spaces, katakana -> hiragana.
+function normName(name) {
+return name.replace(/[\s　]/g, "").replace(/[\u30a1-\u30f6]/g, function (c) {
+return String.fromCharCode(c.charCodeAt(0) - 0x60);
+});
+}
+
+function escAttr(s) { return esc(s).replace(/"/g, "&quot;");}
+
+function addRecipeBlock(title, from, text) {
+var idx = recipeBlocksEl.querySelectorAll(".recipe-block").length + 1;
+var div = document.createElement("div");
+div.className = "recipe-block";
+div.innerHTML =
+'<div class="rb-head">' +
+'<input type="text" class="rb-title" value="' + escAttr(title || ("レシピ" + idx)) + '" aria-label="レシピ名" />' +
+'<span class="rb-from-wrap"><label>元の人数</label>' +
+'<input type="number" class="rb-from" inputmode="decimal" min="0.5" step="0.5" value="' + (from || 3) + '" />人分</span>' +
+'<button type="button" class="btn rb-del">削除</button>' +
+"</div>" +
+'<textarea class="rb-text" placeholder="材料リストを貼り付け（1行に1材料）" aria-label="レシピの材料リスト">' + esc(text || "") + "</textarea>";
+recipeBlocksEl.appendChild(div);
+}
+
+// Canonical unit + factor so the same ingredient can be summed across recipes.
+// weight -> g, volume -> ml, spoons -> 小さじ, cup/count keep their unit.
+function canonOf(it) {
+if (it.cat === "weight") return { unit: "g", f: it.unit === "kg"? 1000: 1};
+if (it.cat === "volume") return { unit: "ml", f: (it.unit === "L" || it.unit === "リットル")? 1000: 1};
+if (it.cat === "spoon") return { unit: "小さじ", f: it.unit === "大さじ"? 3: 1};
+if (it.cat === "cup") return { unit: "カップ", f: 1};
+return { unit: it.unit, f: 1};
+}
+
+function fmtMemoVal(v, canonUnit) {
+if (canonUnit === "g" || canonUnit === "ml") {
+var r = v >= 100? roundTo(v, 5): Math.round(v);
+return r + canonUnit;
+}
+if (canonUnit === "小さじ") {
+var tbsp = Math.floor(v / 3 + 1e-9);
+var rem = v - tbsp * 3;
+if (tbsp > 0 && rem > 0.01) return "大さじ" + fracAnyText(tbsp) + "と小さじ" + fracAnyText(rem);
+if (tbsp > 0) return "大さじ" + fracAnyText(tbsp);
+return "小さじ" + fracAnyText(v);
+}
+return fracAnyText(v) + canonUnit;
+}
+function fmtMemoAmt(e) {
+if (e.isRange) return fmtMemoVal(e.lo, e.canonUnit) + "〜" + fmtMemoVal(e.hi, e.canonUnit);
+return fmtMemoVal(e.lo, e.canonUnit);
+}
+
+function renderMemo() {
+var target = parseFloat(memoToEl.value);
+if (!(target > 0)) target = 2;
+var entries = {}; // key -> entry
+var order = [];
+var keepSeen = {};
+
+function pushEntry(e) {
+var key = e.key;
+if (!entries[key]) { entries[key] = e; order.push(key);}
+else {
+var cur = entries[key];
+cur.lo += e.lo; cur.hi += e.hi;
+cur.isRange = cur.isRange || e.isRange;
+cur.parts = cur.parts.concat(e.parts);
+}
+}
+
+var blocks = recipeBlocksEl.querySelectorAll(".recipe-block");
+blocks.forEach(function (block) {
+var title = (block.querySelector(".rb-title").value || "レシピ").trim();
+var from = parseFloat(block.querySelector(".rb-from").value);
+if (!(from > 0)) from = 1;
+var ratio = target / from;
+var lines = block.querySelector(".rb-text").value.split(/\r?\n/);
+lines.forEach(function (line) {
+var it = parseLine(line, ratio);
+if (!it) return;
+if (it.type === "keep") {
+var kk = normName(it.name) + "|" + it.qtyText;
+if (!keepSeen[kk]) {
+keepSeen[kk] = true;
+order.push("keep:" + kk);
+entries["keep:" + kk] = { keep: true, name: it.name, qtyText: it.qtyText, seasoning: isSeasoning(it.name) };
+}
+return;
+}
+if (it.type!== "item") return; // headings / plain lines are skipped in the memo
+var c = canonOf(it);
+var lo, hi, isRange = false;
+if (it.scaledRange) { lo = it.scaledRange[0] * c.f; hi = it.scaledRange[1] * c.f; isRange = true;}
+else { lo = it.scaledVal * c.f; hi = lo;}
+var e = {
+key: normName(it.name) + "|" + c.unit,
+name: it.name,
+canonUnit: c.unit,
+lo: lo, hi: hi, isRange: isRange,
+seasoning: isSeasoning(it.name),
+parts: [{ title: title, lo: lo, hi: hi, isRange: isRange, canonUnit: c.unit }]
+};
+pushEntry(e);
+});
+});
+
+var foods = [], seasons = [];
+order.forEach(function (key) {
+var e = entries[key];
+if (e.seasoning) seasons.push(e); else foods.push(e);
+});
+
+function listHtml(list) {
+if (list.length === 0) return '<p class="memo-empty">なし</p>';
+var h = '<ul class="memo-list">';
+list.forEach(function (e) {
+if (e.keep) {
+h += '<li><span class="m-name">' + esc(e.name) + '<span class="tag-keep">そのまま</span></span><span class="m-amt">' + esc(e.qtyText) + "</span></li>";
+} else {
+var partsHtml = "";
+if (e.parts.length > 1) {
+partsHtml = '<span class="m-parts">' + e.parts.map(function (p) {
+return esc(p.title) + " " + (p.isRange? fmtMemoVal(p.lo, p.canonUnit) + "〜" + fmtMemoVal(p.hi, p.canonUnit): fmtMemoVal(p.lo, p.canonUnit));
+}).join(" ＋ ") + "</span>";
+}
+h += '<li><span class="m-name">' + esc(e.name) + '</span><span class="m-amt">' + esc(fmtMemoAmt(e)) + "</span>" + partsHtml + "</li>";
+}
+});
+return h + "</ul>";
+}
+
+if (order.length === 0) {
+memoOutEl.innerHTML = '<p class="memo-empty">レシピを貼り付けると、ここに合算した買い物メモが出ます。</p>';
+lastMemoText = "";
+return;
+}
+
+var html = '<div class="memo-frames">' +
+'<div class="memo-frame"><h3>買うもの（食材）</h3>' + listHtml(foods) + "</div>";
+if (showSeasoning) {
+html += '<div class="memo-frame season"><h3>調味料・常備品</h3>' + listHtml(seasons) + "</div>";
+}
+html += "</div>";
+memoOutEl.innerHTML = html;
+
+var copy = ["買い物メモ（" + trimNum(target) + "人分）", "", "【買うもの】"];
+function copyList(list, arr) {
+list.forEach(function (e) {
+if (e.keep) arr.push(e.name + "　" + e.qtyText);
+else arr.push(e.name + "　" + fmtMemoAmt(e));
+});
+}
+copyList(foods, copy);
+if (showSeasoning) { copy.push("", "【調味料・常備品】"); copyList(seasons, copy);}
+lastMemoText = copy.join("\n");
+}
+
+recipeBlocksEl.addEventListener("input", renderMemo);
+recipeBlocksEl.addEventListener("click", function (ev) {
+var btn = ev.target.closest ? ev.target.closest(".rb-del") : null;
+if (btn) {
+var block = btn.closest(".recipe-block");
+if (block) block.remove();
+renderMemo();
+}
+});
+memoToEl.addEventListener("input", renderMemo);
+memoToEl.addEventListener("change", renderMemo);
+document.querySelectorAll("[data-mstep]").forEach(function (btn) {
+btn.addEventListener("click", function () {
+var v = parseFloat(memoToEl.value) || 0;
+v = Math.max(0.5, Math.round((v + parseFloat(btn.getAttribute("data-mstep"))) * 2) / 2);
+memoToEl.value = v;
+renderMemo();
+});
+});
+seasonToggle.addEventListener("click", function () {
+showSeasoning =!showSeasoning;
+seasonToggle.setAttribute("aria-pressed", showSeasoning? "true": "false");
+renderMemo();
+});
+document.getElementById("addRecipeBtn").addEventListener("click", function () {
+addRecipeBlock("", 3, "");
+renderMemo();
+var titles = recipeBlocksEl.querySelectorAll(".rb-title");
+if (titles.length) titles[titles.length - 1].focus();
+});
+document.getElementById("memoSampleBtn").addEventListener("click", function () {
+recipeBlocksEl.innerHTML = "";
+memoToEl.value = 2;
+addRecipeBlock("スープカレー", 3, SAMPLE);
+addRecipeBlock("肉じゃが", 4, NIKUJAGA);
+renderMemo();
+});
+document.getElementById("memoCopyBtn").addEventListener("click", function () {
+if (!lastMemoText) { memoCopiedMsg.textContent = "コピーするメモがまだありません。"; return;}
+function done() { memoCopiedMsg.textContent = "買い物メモをコピーしました。";}
+function fallback() {
+var ta = document.createElement("textarea");
+ta.value = lastMemoText;
+ta.style.position = "fixed"; ta.style.opacity = "0";
+document.body.appendChild(ta);
+ta.select();
+try { document.execCommand("copy"); done();}
+catch (e) { memoCopiedMsg.textContent = "コピーできませんでした。メモを長押しで選択してください。";}
+document.body.removeChild(ta);
+}
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(lastMemoText).then(done, fallback);
+} else { fallback();}
+});
+
+addRecipeBlock("レシピ1", 3, "");
+renderMemo();
 
 render();
 })();
