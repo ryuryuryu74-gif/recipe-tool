@@ -367,17 +367,17 @@ footer { margin-top: 26px; font-size:.8rem; color: var(--ink-soft);}
 (function () {
 "use strict";
 
-var fromEl = document.getElementById("fromServ");
-var toEl = document.getElementById("toServ");
-var srcEl = document.getElementById("srcText");
-var resultBody = document.getElementById("resultBody");
-var ratioLine = document.getElementById("ratioLine");
-var roundToggle = document.getElementById("roundToggle");
-var copiedMsg = document.getElementById("copiedMsg");
-var rounding = true;
-var lastCopyText = "";
+const fromEl = document.getElementById("fromServ");
+const toEl = document.getElementById("toServ");
+const srcEl = document.getElementById("srcText");
+const resultBody = document.getElementById("resultBody");
+const ratioLine = document.getElementById("ratioLine");
+const roundToggle = document.getElementById("roundToggle");
+const copiedMsg = document.getElementById("copiedMsg");
+let rounding = true;
+let lastCopyText = "";
 
-var SAMPLE = [
+const SAMPLE = [
 "手羽元　6本",
 "玉ねぎ　1個",
 "にんじん　1/2本",
